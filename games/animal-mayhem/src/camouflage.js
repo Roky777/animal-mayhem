@@ -105,14 +105,15 @@ function openingEdges() {
   return [cards[0], cards[1]].map((card, index) => {
     const side = index ? 'right' : 'left';
     const ink = 'safari-opening-' + side;
-    const animal = index ? 'bird' : 'deer';
+    const animal = index ? 'bird' : 'monkey';
+    const cover = index ? 'branch' : 'shrub';
     return `${cardInk(card.colors, ink)}
       <div class="camouflage-opening-edge edge-${side}" style="--edge-ink:url(#${ink})" aria-hidden="true">
         ${img('safari-trailhead', 'camouflage-trailhead')}
         <div class="camouflage-edge-pattern"><div class="camouflage-pattern">${cardPattern(card, index, 5, 5)}</div></div>
         <div class="camouflage-edge-animal">
           ${sprite(animal)}
-          ${coverArt(card.pieces[0], 'camouflage-edge-cover')}
+          ${coverArt(cover, 'camouflage-edge-cover')}
         </div>
       </div>`;
   }).join('');

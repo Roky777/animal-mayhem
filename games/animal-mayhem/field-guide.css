@@ -942,15 +942,15 @@ div.hiding-place { pointer-events: none; }
 .camouflage-preview-bee canvas { width: 100%; height: 100%; object-fit: contain; }
 .camouflage-preview-hidden {
   filter: url("#safari-card-ink");
-  opacity: .85;
-  transform: translate(10%, 6%) scale(.82);
+  opacity: .82;
+  transform: translate(15%, 3%) scale(.82);
   animation: safari-preview-hidden 5.8s infinite;
 }
 .camouflage-preview-leaves {
-  width: 96%;
-  height: 84%;
-  left: 5%;
-  top: 23%;
+  width: 104%;
+  height: 96%;
+  left: 2%;
+  top: 15%;
   object-fit: contain;
   filter: url("#safari-card-ink") drop-shadow(0 1px 1px #2e1a12);
   transform-origin: 60% 75%;
@@ -990,7 +990,7 @@ div.hiding-place { pointer-events: none; }
   animation: safari-preview-word 5.8s ease-out infinite;
 }
 @keyframes safari-preview-hidden {
-  0%, 35%, 92%, 100% { opacity: .85; }
+  0%, 35%, 92%, 100% { opacity: .82; }
   40%, 85% { opacity: 0; }
 }
 @keyframes safari-preview-leaves {
@@ -1057,4 +1057,12 @@ div.hiding-place { pointer-events: none; }
   height: 100%;
   object-fit: contain;
 }
-.camouflage-edge-animal .camouflage-edge-cover { top: 32%; }
+.camouflage-edge-animal > :first-child {
+  width: 77%;
+  height: 77%;
+  top: 17%;
+  left: 8%;
+  opacity: .83;
+}
+.edge-right .camouflage-edge-animal > :first-child { left: 21%; }
+.camouflage-edge-animal .camouflage-edge-cover { top: 25%; }
