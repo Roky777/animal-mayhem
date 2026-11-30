@@ -31,15 +31,20 @@ const loadImage=url=>new Promise((resolve,reject)=>{
   img.src=url;
 });
 
-export async function loadGuideArt(){
+export async function loadGuideArt(onProgress = () => {}){
   boundsReady??=fetch(new URL('sprite-bounds.json',farm)).then(async response=>{
     if(!response.ok)throw new Error('Could not load safari sprite bounds');
     frameData=(await response.json()).frames;
   });
-  const [images]=await Promise.all([Promise.all(Object.keys(sheets).map(async id=>{
+  const ids=Object.keys(sheets);
+  let loaded=0;
+  const [images]=await Promise.all([Promise.all(ids.map(async id=>{
     if(!sources.has(id))sources.set(id,loadImage(sheets[id]));
-    return [id,await sources.get(id)];
+    const image=await sources.get(id);
+    onProgress(++loaded,ids.length+1);
+    return [id,image];
   })),boundsReady]);
+  onProgress(ids.length+1,ids.length+1);
   return Object.fromEntries(images);
 }
 

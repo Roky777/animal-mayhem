@@ -56,7 +56,7 @@ function cardPattern(card, index, columns = 15, rows = 7) {
 }
 
 // Map the luminance of each PNG onto the same inks so fur and feathers pick up the card's colors.
-function cardInk([ground, , tint], id = 'safari-card-ink') {
+function cardInk([ground, , tint]) {
   const digit = (color, channel) => parseInt(color.slice(channel * 2 + 1, channel * 2 + 3), 16) / 255;
   const matrix = Array.from({length: 3}, (_, channel) => {
     const dark = digit(ground, channel);
@@ -64,7 +64,7 @@ function cardInk([ground, , tint], id = 'safari-card-ink') {
     return `${range * .2126} ${range * .7152} ${range * .0722} 0 ${dark}`;
   }).join(' ');
   return `<svg class="camouflage-ink" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-    <filter id="${id}" color-interpolation-filters="sRGB">
+    <filter id="safari-card-ink" color-interpolation-filters="sRGB">
       <feColorMatrix type="matrix" values="${matrix} 0 0 0 1 0"></feColorMatrix>
     </filter>
   </defs></svg>`;
@@ -91,26 +91,9 @@ function spotView([x, y, size, cover, id, actorSize, accent], index) {
   </button>`;
 }
 
-function openingEdges() {
-  return [cards[0], cards[1]].map((card, index) => {
-    const side = index ? 'right' : 'left';
-    const ink = 'safari-opening-' + side;
-    const animal = index ? 'bird' : 'deer';
-    return `${cardInk(card.colors, ink)}
-      <div class="camouflage-opening-edge edge-${side}" style="--edge-ink:url(#${ink})" aria-hidden="true">
-        ${img('safari-trailhead', 'camouflage-trailhead')}
-        <div class="camouflage-edge-pattern"><div class="camouflage-pattern">${cardPattern(card, index, 5, 5)}</div></div>
-        <div class="camouflage-edge-animal">
-          ${sprite(animal)}
-          ${coverArt(card.pieces[0], 'camouflage-edge-cover')}
-        </div>
-      </div>`;
-  }).join('');
-}
-
-export async function startCamouflage() {
+export async function startCamouflage(onProgress) {
   const root = document.querySelector('#game-root');
-  const images = await loadGuideArt();
+  const images = await loadGuideArt(onProgress);
   const placement = new ResizeObserver(entries => {
     for (const {target} of entries) exposeHiddenAnimals(target);
   });
@@ -219,7 +202,7 @@ export async function startCamouflage() {
     remaining = card?.animals.length ?? 0;
     const navigation = card
       ? '<button type="button" class="guide-button guide-icon" data-action="back" aria-label="Back to the title">‹</button>'
-      : '<a class="guide-button guide-icon" aria-label="Restart game" href="./" target="_top">‹</a>';
+      : '';
     const lastCard = round === cards.length - 1;
 
     root.innerHTML = `<section class="field-guide camouflage ${card ? 'camouflage-playing' : 'camouflage-opening'}">
@@ -246,13 +229,14 @@ export async function startCamouflage() {
         </div>
         <div class="camouflage-flash" aria-hidden="true"></div>
         <p class="safari-sr" role="status" aria-atomic="true"></p>`
-        : `<div class="camouflage-title"><h1>Animal Safari</h1></div>
+        : `<div class="camouflage-title"><h1><img src="${safariArtURL('safari-title')}" alt="Animal Safari" draggable="false"></h1></div>
           <div class="camouflage-trailhead-art">
-            ${img('safari-trailhead', 'camouflage-trailhead')}
-            ${openingEdges()}
+            ${img('safari-opening', 'camouflage-trailhead')}
             <img class="camouflage-trailhead-badge" src="${safariArtURL('hide-and-seek-badge')}" alt="Hide &amp; Seek" draggable="false">
           </div>
-          <button type="button" class="guide-button guide-primary camouflage-play" data-action="play">Play</button>`}
+          <button type="button" class="camouflage-play" data-action="play" aria-label="Play">
+            <img src="../../games/measure-compare/assets/menu-play-gloss.png" alt="" draggable="false">
+          </button>`}
     </section>
     <section class="safari-rotate camouflage-rotate">
       <h1 class="guide-title">Hide &amp; Seek</h1>
