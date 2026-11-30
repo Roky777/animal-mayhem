@@ -1,0 +1,37 @@
+const habitats = {
+  woodland: ['deer', 'bird', 'bee', 'monkey', 'bird'],
+  farm: ['cow', 'hen', 'sheep', 'horse', 'pig'],
+  water: ['duck', 'frog', 'heron', 'otter', 'duck'],
+  savanna: ['lion', 'giraffe', 'zebra', 'elephant', 'lion'],
+  hills: ['goat', 'sheep', 'deer', 'bird', 'goat'],
+};
+
+export const cards = [
+  {name: 'Leaf Litter', colors: ['#513521', '#815330', '#ad7846'], pieces: ['leaves', 'twigs', 'leaves'], habitat: 'woodland'},
+  {name: 'Treetops', colors: ['#173e30', '#426747', '#729654'], pieces: ['branch', 'leaves', 'branch'], habitat: 'woodland'},
+  {name: 'Reed Bed', colors: ['#21453c', '#567447', '#94a661'], pieces: ['reeds', 'grass', 'reeds'], habitat: 'water'},
+  {name: 'Below the Surface', colors: ['#153b47', '#32646f', '#68a797'], pieces: ['pondweed', 'waterline', 'pondweed'], habitat: 'water'},
+  {name: 'Golden Grass', colors: ['#735027', '#a98343', '#d9af62'], pieces: ['grass', 'grain', 'grass'], habitat: 'savanna'},
+  {name: 'Stone Country', colors: ['#483e3f', '#726765', '#b9a78d'], pieces: ['rock', 'roots', 'rock'], habitat: 'savanna'},
+  {name: 'Shady Meadow', colors: ['#263e20', '#4e6739', '#99ab59'], pieces: ['shrub', 'grass', 'flowers'], habitat: 'farm'},
+  {name: 'Snowy Pasture', colors: ['#73909d', '#adbdca', '#e9eef0'], pieces: ['rock', 'grass', 'rock'], habitat: 'hills'},
+  {name: 'Acorn Hollow', colors: ['#38251d', '#704329', '#b67d51'], pieces: ['twigs', 'leaves', 'roots'], habitat: 'woodland'},
+  {name: 'Fern Shade', colors: ['#172d24', '#36533d', '#657c59'], pieces: ['pondweed', 'leaves', 'branch'], habitat: 'woodland'},
+  {name: 'Cattail Run', colors: ['#3f472e', '#737849', '#aba56c'], pieces: ['reeds', 'waterline', 'grass'], habitat: 'water'},
+  {name: 'Emerald Shoal', colors: ['#12414c', '#236f73', '#6daf87'], pieces: ['pondweed', 'rock', 'waterline'], habitat: 'water'},
+  {name: 'Dune Crossing', colors: ['#6d4328', '#a67240', '#d6a969'], pieces: ['grass', 'rock', 'roots'], habitat: 'savanna'},
+  {name: 'Rust Ridge', colors: ['#522d25', '#894c36', '#c88060'], pieces: ['rock', 'twigs', 'grass'], habitat: 'savanna'},
+  {name: 'Orchard Floor', colors: ['#502b28', '#7c4439', '#b27456'], pieces: ['leaves', 'apple', 'twigs'], habitat: 'farm'},
+  {name: 'Heather Bank', colors: ['#3b3049', '#624962', '#927483'], pieces: ['flowers', 'shrub', 'rock'], habitat: 'hills'},
+  {name: 'Nest Nook', colors: ['#453324', '#72593c', '#b5935a'], pieces: ['twigs', 'nest', 'branch'], habitat: 'woodland'},
+  {name: 'Bramble Patch', colors: ['#272638', '#4e414f', '#927680'], pieces: ['shrub', 'twigs', 'leaves'], habitat: 'woodland'},
+  {name: 'Pebble Creek', colors: ['#233d4a', '#536b7a', '#8faaa6'], pieces: ['rock', 'reeds', 'waterline'], habitat: 'water'},
+  {name: 'Moonlit Marsh', colors: ['#222d45', '#45516b', '#798e9a'], pieces: ['reeds', 'pondweed', 'waterline'], habitat: 'water'},
+  {name: 'Dry Riverbed', colors: ['#604b3c', '#8f7158', '#b9a482'], pieces: ['rock', 'grass', 'twigs'], habitat: 'savanna'},
+  {name: 'Thistle Field', colors: ['#403754', '#665878', '#9e89a5'], pieces: ['grass', 'flowers', 'leaves'], habitat: 'farm'},
+  {name: 'Frosted Ferns', colors: ['#536973', '#829aa4', '#c9dbd9'], pieces: ['pondweed', 'branch', 'rock'], habitat: 'hills'},
+  {name: 'Slate Hills', colors: ['#353843', '#5d6172', '#979bac'], pieces: ['rock', 'roots', 'grass'], habitat: 'hills'},
+].map(({habitat, ...card}, index) => ({
+  ...card,
+  animals: Array.from({length: 4}, (_, n) => habitats[habitat][(index + n) % habitats[habitat].length]),
+}));
