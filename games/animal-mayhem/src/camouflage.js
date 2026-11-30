@@ -91,23 +91,6 @@ function spotView([x, y, size, cover, id, actorSize, accent], index) {
   </button>`;
 }
 
-function openingPreview() {
-  const card = cards[0];
-  const [ground, light] = card.colors;
-  return `${cardInk(card.colors)}
-    <div class="camouflage-preview" style="--ground:${ground};--light:${light}" aria-hidden="true">
-      <div class="camouflage-pattern">${cardPattern(card, 0, 7, 5)}</div>
-      <div class="camouflage-preview-spot">
-        <span class="camouflage-preview-bee camouflage-preview-hidden">${sprite('bee')}</span>
-        ${coverArt('leaves', 'camouflage-preview-leaves')}
-        <span class="camouflage-preview-ring"></span>
-        <img class="camouflage-preview-hand" src="${uiArt('hand')}" alt="" draggable="false">
-        <span class="camouflage-preview-bee camouflage-preview-found">${sprite('bee')}</span>
-      </div>
-      <span class="camouflage-preview-call">Buzz!</span>
-    </div>`;
-}
-
 function openingEdges() {
   return [cards[0], cards[1]].map((card, index) => {
     const side = index ? 'right' : 'left';
@@ -267,10 +250,8 @@ export async function startCamouflage() {
           <div class="camouflage-trailhead-art">
             ${img('safari-trailhead', 'camouflage-trailhead')}
             ${openingEdges()}
-            <p class="camouflage-trailhead-label">Hide &amp; Seek</p>
-            ${openingPreview()}
+            <img class="camouflage-trailhead-badge" src="${safariArtURL('hide-and-seek-badge')}" alt="Hide &amp; Seek" draggable="false">
           </div>
-          <p class="camouflage-play-hint">Listen, then tap the animal!</p>
           <button type="button" class="guide-button guide-primary camouflage-play" data-action="play">Play</button>`}
     </section>
     <section class="safari-rotate camouflage-rotate">
