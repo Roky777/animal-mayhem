@@ -13,6 +13,11 @@ const scenery = {
 const atlasPieces = new Set(['leaves', 'twigs', 'grain', 'roots', 'flowers', 'nest', 'apple']);
 const tallPieces = new Set(['reeds', 'pondweed']);
 const spotColumns = 6;
+const tuckHeights = {
+  branch: -26, reeds: -15, pondweed: -16, waterline: 9,
+  grass: -17, shrub: -20, grain: -18, rock: -19, leaves: -12,
+  flowers: -33, apple: -33, nest: -31,
+};
 
 function cardSpots(card, round) {
   const count = spotColumns * 4;
@@ -76,7 +81,9 @@ const coverArt = (cover, cls = 'spot-cover') => atlasPieces.has(cover)
   : img('cover-' + cover, cls);
 
 function spotView([x, y, size, cover, id, actorSize, accent], index) {
-  return `<button class="safari-spot spot-${cover}" style="--x:${x}%;--y:${y}%;--size:${size};--animal-size:${actorSize}%;--depth:${Math.round(y)};--lean:${index % 2 === 0 ? -1 : 1};--tilt:${(index * 29 % 51) - 25}deg"
+  const lean = index % 2 === 0 ? -1 : 1;
+  const tuckHeight = tuckHeights[cover] ?? -12;
+  return `<button class="safari-spot spot-${cover}" style="--x:${x}%;--y:${y}%;--size:${size};--animal-size:${actorSize}%;--depth:${Math.round(y)};--lean:${lean};--tilt:${(index * 29 % 51) - 25}deg;--tuck-x:${lean * 10}%;--tuck-y:${tuckHeight}%;--peek-delay:${index * 1379 % 4300}ms"
     type="button" data-spot="${index}" data-row="${Math.floor(index / spotColumns)}" aria-label="Check the ${scenery[cover]} ${index + 1}">
     ${id ? `<span class="spot-animal motion-${ANIMALS[id].motion}">${sprite(id)}</span>` : ''}
     ${coverArt(cover)}
@@ -105,15 +112,14 @@ function openingEdges() {
   return [cards[0], cards[1]].map((card, index) => {
     const side = index ? 'right' : 'left';
     const ink = 'safari-opening-' + side;
-    const animal = index ? 'bird' : 'monkey';
-    const cover = index ? 'branch' : 'shrub';
+    const animal = index ? 'bird' : 'deer';
     return `${cardInk(card.colors, ink)}
       <div class="camouflage-opening-edge edge-${side}" style="--edge-ink:url(#${ink})" aria-hidden="true">
         ${img('safari-trailhead', 'camouflage-trailhead')}
         <div class="camouflage-edge-pattern"><div class="camouflage-pattern">${cardPattern(card, index, 5, 5)}</div></div>
         <div class="camouflage-edge-animal">
           ${sprite(animal)}
-          ${coverArt(cover, 'camouflage-edge-cover')}
+          ${coverArt(card.pieces[0], 'camouflage-edge-cover')}
         </div>
       </div>`;
   }).join('');

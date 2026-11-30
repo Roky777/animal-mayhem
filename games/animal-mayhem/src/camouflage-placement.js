@@ -43,10 +43,12 @@ export function exposeHiddenAnimals(board) {
     const coverAlpha = context.getImageData(0, 0, width, height).data;
     const animalWidth = animal.offsetWidth;
     const animalHeight = animal.offsetHeight;
-    const x = margin + (bounds.width - animalWidth) / 2;
-    const y = margin + animal.offsetTop;
+    const tuckX = parseFloat(spot.style.getPropertyValue('--tuck-x')) / 100;
+    const tuckY = parseFloat(spot.style.getPropertyValue('--tuck-y')) / 100;
+    const x = margin + (bounds.width - animalWidth) / 2 + animalWidth * tuckX;
+    const y = margin + animal.offsetTop + animalHeight * tuckY;
     let best = {dx: 0, rise: 0, visible: 0};
-    const minimum = Math.max(26, animalWidth * animalHeight * .12);
+    const minimum = Math.max(20, animalWidth * animalHeight * .08);
     const maxRise = Math.ceil(animalHeight * .68);
     const step = Math.max(2, Math.floor(animalHeight / 12));
     const side = Number(spot.style.getPropertyValue('--lean')) * Math.round(animalWidth * .25);
