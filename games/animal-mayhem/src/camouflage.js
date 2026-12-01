@@ -1,3 +1,4 @@
+import {coachHand, createCoach} from '../../../shared/coach.js';
 import {drawGuideArt, loadGuideArt, safariArtURL, uiArt} from './field-guide-art.js?launch=2';
 import {ANIMALS, soundClip} from './logic/ecosystemSafari.js';
 import {cards} from './camouflage-cards.js';
@@ -122,6 +123,18 @@ export async function startCamouflage(onProgress) {
     if (window.__GAME_MUTED === undefined) muted = localStorage.getItem(muteKey) === 'true';
   } catch {}
 
+  const coach = createCoach('safari');
+  const lesson = 'first-find';
+  let listened = false;
+  let demoAnimal;
+  function teachFind() {
+    if (round !== 0 || portrait.matches || coach.done(lesson)) return coach.hide();
+    const candidates = [...root.querySelectorAll('.safari-spot:has(.spot-animal):not(.spot-found)')];
+    const target = listened ? candidates.find(button => spots[Number(button.dataset.spot)][4] === demoAnimal) || candidates[0] :
+      root.querySelector('[data-action="listen"]');
+    coach.show(lesson, target, listened ? 'Look! Tap the animal peeking out.' : 'Tap Listen. What animal can you hear?');
+  }
+
   let round = -1;
   let remaining = 0;
   let spots = [];
@@ -137,10 +150,13 @@ export async function startCamouflage(onProgress) {
     listen: () => {
       if (muted) {
         actions.mute();
-        return;
+      } else {
+        playClue(true);
+        scheduleClue();
       }
-      playClue(true);
-      scheduleClue();
+      listened = true;
+      demoAnimal = lastClue;
+      teachFind();
     },
     mute: () => {
       setMuted(!muted);
@@ -207,11 +223,14 @@ export async function startCamouflage(onProgress) {
   }
 
   function showRound(index, focus = true) {
+    coach.hide();
     placement.disconnect();
     clearTimeout(advanceTimer);
     clearTimeout(flashTimer);
     heardClues.clear();
     lastClue = undefined;
+    listened = false;
+    demoAnimal = undefined;
     audio.pause();
     round = index;
     const card = cards[round];
@@ -283,6 +302,7 @@ export async function startCamouflage(onProgress) {
     root.querySelector('.camouflage').inert = portrait.matches;
     setMuted(muted);
     if (focus && !portrait.matches) root.querySelector(card ? 'h1' : '[data-action="play"]').focus({preventScroll: true});
+    teachFind();
     playClue();
     scheduleClue();
   }
@@ -320,6 +340,7 @@ export async function startCamouflage(onProgress) {
     const animal = ANIMALS[id];
     const found = button.classList.contains('spot-found');
     if (!found) {
+      if (round === 0) coach.complete(lesson);
       button.classList.add('spot-found');
       button.setAttribute('aria-label', `${animal.name}. Hear its call again`);
       remaining--;
@@ -353,6 +374,7 @@ export async function startCamouflage(onProgress) {
   portrait.addEventListener('change', () => {
     root.querySelector('.camouflage').inert = portrait.matches;
     if (portrait.matches) audio.pause();
+    teachFind();
     scheduleClue();
   });
   document.addEventListener('visibilitychange', () => {
@@ -368,6 +390,7 @@ export async function startCamouflage(onProgress) {
   const animals = [...new Set(cards.flatMap(card => card.animals))];
   const covers = [...new Set(cards.flatMap(card => card.pieces))];
   const art = [
+    coachHand,
     ...animals.filter(id => !sharedSprites.has(id)).map(id => cardArt('safari-' + id)),
     ...covers.filter(id => !atlasPieces.has(id)).map(id => cardArt('cover-' + id)),
     ...['check','play-button-face','play-green-face','sound-gloss','sound-muted-gloss'].map(uiArt)
