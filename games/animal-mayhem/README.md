@@ -103,7 +103,7 @@ The game uses short, leveled MP3 edits of these recordings. The macaque clip ret
 
 - Horse by Hü, public domain. [Wiehern.ogg](https://commons.wikimedia.org/wiki/File:Wiehern.ogg)
 - Goat by stephan, public domain. [Herd of goats bleating](https://commons.wikimedia.org/wiki/File:Herd_of_goats_bleating.ogg)
-- Sheep by earthcalling, public domain. [Sheep bleating](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg)
+- Sheep by Secretlondon, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Mudchute sheep](https://commons.wikimedia.org/wiki/File:Mudchute_sheep_1.ogg)
 - Lion by த*உழவன், public domain. [Lion recording](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg)
 - Macaque by Rushenb. [Source recording](https://commons.wikimedia.org/wiki/File:Sound-of-stump-tailed-macaque-(macaca-arctoides).ogg) · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
 
@@ -125,10 +125,10 @@ Six new separate [foreground PNGs](./art/) were created with built-in ImageGen f
 
 These bundled excerpts were trimmed, level-adjusted, faded and encoded to MP3. Edited CC BY-SA recordings retain the license of their source. Fish and turtles use a recorded water sound as a habitat clue. Quiet land animals use the existing Sproutville grass-step effect from Kenney’s CC0 Impact Sounds pack.
 
-- Cow and pig by Secretlondon, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Cow recording](https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg) · [Pig recording](https://commons.wikimedia.org/wiki/File:Mudchute_pig_2.ogg)
+- Cow and pig by Secretlondon, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Cow recording](https://commons.wikimedia.org/wiki/File:Mudchute_cow_1.ogg) · [Pig recording](https://commons.wikimedia.org/wiki/File:Mudchute_pig_1.ogg)
 - Hen by alys, public domain. [Hen recording](https://commons.wikimedia.org/wiki/File:Chickens_demanding_food.ogg)
-- Mallard by Jonathon Jongsma, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). [Mallard recording](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg)
-- Frog by Ammoniumnitrat, public domain. [Frog recording](https://commons.wikimedia.org/wiki/File:Frosch.ogv)
+- Female mallard by Aubrey John Williams, British Library Board, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Mallard quacks](https://commons.wikimedia.org/wiki/File:Mallard_%28Anas_platyrhynchos%29_%28W1CDR0001518_BD17%29.ogg)
+- Pig frog by the U.S. National Park Service, public domain in the U.S. [Everglades recording](https://commons.wikimedia.org/wiki/File:PigFrog_EvergladesNP.ogg)
 - Grey heron by Howard Phelps, British Library Board, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). [Heron recording](https://commons.wikimedia.org/wiki/File:Grey_Heron_(Ardea_cinerea)_(W_ARDEA_CINEREA_R1_C19).ogg)
 - Asian elephant by தகவலுழவன், CC0. [Elephant recording](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg)
 - Recorded water movement by the U.S. Fish and Wildlife Service, public domain. [Ducks landing in water](https://commons.wikimedia.org/wiki/File:Ducks_landing_in_water.ogg)

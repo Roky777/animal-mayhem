@@ -1,19 +1,19 @@
 const habitats = {
   woodland: ['deer', 'bird', 'bee', 'monkey', 'bird'],
-  farm: ['cow', 'hen', 'sheep', 'horse', 'pig'],
+  farm: ['cow', 'hen', 'pig', 'sheep', 'horse'],
   water: ['duck', 'frog', 'heron', 'otter', 'duck'],
   savanna: ['lion', 'giraffe', 'zebra', 'elephant', 'lion'],
   hills: ['goat', 'sheep', 'deer', 'bird', 'goat'],
 };
 
 export const cards = [
+  {name: 'Shady Meadow', colors: ['#263e20', '#4e6739', '#99ab59'], pieces: ['shrub', 'grass', 'flowers'], habitat: 'farm'},
   {name: 'Leaf Litter', colors: ['#513521', '#815330', '#ad7846'], pieces: ['leaves', 'twigs', 'leaves'], habitat: 'woodland'},
   {name: 'Treetops', colors: ['#173e30', '#426747', '#729654'], pieces: ['branch', 'leaves', 'branch'], habitat: 'woodland'},
   {name: 'Reed Bed', colors: ['#21453c', '#567447', '#94a661'], pieces: ['reeds', 'grass', 'reeds'], habitat: 'water'},
   {name: 'Below the Surface', colors: ['#153b47', '#32646f', '#68a797'], pieces: ['pondweed', 'waterline', 'pondweed'], habitat: 'water'},
   {name: 'Golden Grass', colors: ['#735027', '#a98343', '#d9af62'], pieces: ['grass', 'grain', 'grass'], habitat: 'savanna'},
   {name: 'Stone Country', colors: ['#483e3f', '#726765', '#b9a78d'], pieces: ['rock', 'roots', 'rock'], habitat: 'savanna'},
-  {name: 'Shady Meadow', colors: ['#263e20', '#4e6739', '#99ab59'], pieces: ['shrub', 'grass', 'flowers'], habitat: 'farm'},
   {name: 'Snowy Pasture', colors: ['#73909d', '#adbdca', '#e9eef0'], pieces: ['rock', 'grass', 'rock'], habitat: 'hills'},
   {name: 'Acorn Hollow', colors: ['#38251d', '#704329', '#b67d51'], pieces: ['twigs', 'leaves', 'roots'], habitat: 'woodland'},
   {name: 'Fern Shade', colors: ['#172d24', '#36533d', '#657c59'], pieces: ['pondweed', 'leaves', 'branch'], habitat: 'woodland'},

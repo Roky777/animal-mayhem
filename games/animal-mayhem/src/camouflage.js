@@ -1,7 +1,7 @@
 import {coachHand, createCoach} from '../../../shared/coach.js';
 import {drawGuideArt, loadGuideArt, safariArtURL, uiArt} from './field-guide-art.js?launch=2';
 import {ANIMALS, soundClip} from './logic/ecosystemSafari.js';
-import {cards} from './camouflage-cards.js';
+import {cards} from './camouflage-cards.js?calls=2';
 import {exposeHiddenAnimals} from './camouflage-placement.js';
 import {loadLaunchScene} from '../../../shared/launch.js?v=2';
 
@@ -105,7 +105,7 @@ export async function startCamouflage(onProgress) {
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const muteKey = 'little-world:muted';
   const audioURLs = new Map();
-  const audioPath = clip => new URL(`../audio/${clip}-call.mp3`, import.meta.url).href;
+  const audioPath = clip => new URL(`../audio/${clip}-call.mp3?v=2`, import.meta.url).href;
   async function warmCall(clip) {
     try {
       const response = await fetch(audioPath(clip), {priority: 'low'});
@@ -200,26 +200,31 @@ export async function startCamouflage(onProgress) {
       const id = spots[Number(button.dataset.spot)][4];
       if (id) hidden.add(id);
     }
+    if (playNow && hidden.has(lastClue)) {
+      playCall(lastClue, .82);
+      return;
+    }
     let unheard = [...hidden].filter(id => !heardClues.has(id));
     if (!unheard.length) {
       heardClues.clear();
       unheard = [...hidden];
     }
     const choices = unheard.length > 1 ? unheard.filter(id => id !== lastClue) : unheard;
-    const id = choices[Math.floor(Math.random() * choices.length)];
+    const id = round === 0 && !lastClue && hidden.has('cow') ? 'cow' :
+      choices[Math.floor(Math.random() * choices.length)];
     if (!id) return;
     heardClues.add(id);
     lastClue = id;
-    playCall(id, .48);
+    playCall(id, playNow ? .82 : .65);
   }
 
   function scheduleClue() {
     clearTimeout(clueTimer);
     if (!remaining || !canPlaySound()) return;
     clueTimer = setTimeout(() => {
-      playClue();
+      if (!listened || coach.done(lesson)) playClue();
       scheduleClue();
-    }, 6500);
+    }, 8000);
   }
 
   function showRound(index, focus = true) {
@@ -324,7 +329,7 @@ export async function startCamouflage(onProgress) {
     flash.replaceChildren(word, name);
     clearTimeout(flashTimer);
     flashTimer = setTimeout(() => flash.replaceChildren(), 1850);
-    playCall(id, .68);
+    playCall(id, .85);
     scheduleClue();
   }
 
