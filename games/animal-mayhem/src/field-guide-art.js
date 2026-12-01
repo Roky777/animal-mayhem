@@ -31,20 +31,15 @@ const loadImage=url=>new Promise((resolve,reject)=>{
   img.src=url;
 });
 
-export async function loadGuideArt(onProgress = () => {}, camouflage = false){
-  const selected=camouflage ? {
-    animals:new URL('../art/atlas-animals.webp',import.meta.url),
-    props:new URL('../art/atlas-life-props.webp',import.meta.url),
-    items:sheets.items
-  } : sheets;
+export async function loadGuideArt(onProgress = () => {}){
   boundsReady??=fetch(new URL('sprite-bounds.json',farm)).then(async response=>{
     if(!response.ok)throw new Error('Could not load safari sprite bounds');
     frameData=(await response.json()).frames;
   });
-  const ids=Object.keys(selected);
+  const ids=Object.keys(sheets);
   let loaded=0;
   const [images]=await Promise.all([Promise.all(ids.map(async id=>{
-    const image=await decodeGameImage(selected[id]);
+    const image=await decodeGameImage(sheets[id]);
     onProgress(++loaded,ids.length+1);
     return [id,image];
   })),boundsReady]);

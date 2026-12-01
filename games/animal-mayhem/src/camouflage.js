@@ -1,9 +1,9 @@
 import {coachHand, createCoach} from '../../../shared/coach.js';
-import {drawGuideArt, loadGuideArt, safariArtURL, uiArt} from './field-guide-art.js?launch=2';
+import {safariArtURL, uiArt} from './field-guide-art.js?launch=3';
 import {ANIMALS, soundClip} from './logic/ecosystemSafari.js';
 import {cards} from './camouflage-cards.js?calls=2';
 import {exposeHiddenAnimals} from './camouflage-placement.js';
-import {loadLaunchScene} from '../../../shared/launch.js?v=2';
+import {decodeGameImage, loadLaunchScene} from '../../../shared/launch.js?v=3';
 
 const scenery = {
   branch: 'leafy branch', grass: 'tall grass', pondweed: 'pondweed',
@@ -73,6 +73,9 @@ function cardInk([ground, , tint]) {
 }
 
 const sharedSprites = new Set(['cow', 'hen', 'pig', 'duck', 'frog', 'bird', 'bee', 'deer']);
+// The compact atlas keeps the original drawing area of each animal and cover.
+const atlasOrder = ['cow','pig','duck','frog','hen','bird','deer','bee',
+  'leaves','twigs','grain','roots','flowers','nest','apple'];
 const cardArt = asset => safariArtURL(asset).replace(/\.png$/, '.webp');
 const img = (asset, cls = '') => `<img class="${cls}" src="${cardArt(asset)}" alt="" draggable="false">`;
 const sprite = id => sharedSprites.has(id)
@@ -94,9 +97,9 @@ function spotView([x, y, size, cover, id, actorSize, accent], index) {
   </button>`;
 }
 
-export async function startCamouflage(onProgress) {
+export async function startCamouflage() {
   const root = document.querySelector('#game-root');
-  const loadingArt = loadGuideArt(onProgress, true);
+  const loadingArt = decodeGameImage(cardArt('camouflage-atlas'));
   const placement = new ResizeObserver(entries => {
     for (const {target} of entries) exposeHiddenAnimals(target);
   });
@@ -273,7 +276,7 @@ export async function startCamouflage(onProgress) {
         : `<div class="camouflage-title"><h1><img src="${cardArt('safari-title')}" alt="Animal Safari" draggable="false"></h1></div>
           <div class="camouflage-trailhead-art">
             ${img('safari-opening', 'camouflage-trailhead')}
-            <img class="camouflage-trailhead-badge" src="${safariArtURL('hide-and-seek-badge')}" alt="Hide &amp; Seek" draggable="false">
+            <img class="camouflage-trailhead-badge" src="${cardArt('hide-and-seek-badge')}" alt="Hide &amp; Seek" draggable="false">
           </div>
           <button type="button" class="camouflage-play play-gloss" data-action="play" aria-label="Play">
             <img src="../../games/measure-compare/assets/menu-play-gloss.webp" alt="" draggable="false">
@@ -281,27 +284,20 @@ export async function startCamouflage(onProgress) {
     </section>
     <section class="safari-rotate camouflage-rotate">
       <h1 class="guide-title">Hide &amp; Seek</h1>
-      ${img('safari-entrance', 'rotate-art')}
+      ${img('safari-rotate', 'rotate-art')}
       <p>Turn your screen sideways.</p>
     </section>`;
-    const rendered = new Map();
     for (const canvas of root.querySelectorAll('canvas[data-art]')) {
       const {width, height} = canvas;
-      const id = canvas.dataset.art;
-      const previous = rendered.get(id);
-      const context = canvas.getContext('2d');
-      if (previous) context.drawImage(previous, 0, 0);
-      else {
-        drawGuideArt(context, images, id, width / 2, height / 2, width - 2, height - 2);
-        rendered.set(id, canvas);
-      }
+      const cell = atlasOrder.indexOf(canvas.dataset.art);
+      canvas.getContext('2d').drawImage(atlas, cell % 4 * 260, Math.floor(cell / 4) * 210,
+        width, height, 0, 0, width, height);
     }
     const board = root.querySelector('.camouflage-card');
     if (board) {
-      placement.observe(board);
       const sprites = [...board.querySelectorAll('.safari-spot:has(.spot-animal) img')];
       Promise.allSettled(sprites.map(image => image.decode())).then(() => {
-        if (board.isConnected) exposeHiddenAnimals(board);
+        if (board.isConnected) placement.observe(board);
       });
     }
     root.querySelector('.camouflage').inert = portrait.matches;
@@ -389,18 +385,22 @@ export async function startCamouflage(onProgress) {
   window.addEventListener('keydown', event => { if (event.key === 'Escape' && round >= 0) actions.back(); });
   window.setGameMuted = setMuted;
   window.showGameMenu = actions.back;
-  document.body.classList.add('field-guide-active');
-  const images = await loadingArt;
-  showRound(-1, false);
   const animals = [...new Set(cards.flatMap(card => card.animals))];
   const covers = [...new Set(cards.flatMap(card => card.pieces))];
   const art = [
     coachHand,
+    ...['safari-opening','safari-title','hide-and-seek-badge'].map(cardArt),
+    '../../games/measure-compare/assets/menu-play-gloss.webp',
     ...animals.filter(id => !sharedSprites.has(id)).map(id => cardArt('safari-' + id)),
     ...covers.filter(id => !atlasPieces.has(id)).map(id => cardArt('cover-' + id)),
     ...['check','play-button-face','play-green-face','sound-gloss','sound-muted-gloss'].map(uiArt)
   ];
+  const [atlas] = await Promise.all([
+    loadingArt,
+    loadLaunchScene(root, art, 32, [], false),
+  ]);
+  document.body.classList.add('field-guide-active');
+  showRound(-1, false);
   void warmAudio.then(() => Promise.all([...new Set(animals.map(id => soundClip(id, true)))]
     .filter(clip => !firstCalls.has(clip)).map(warmCall)));
-  await Promise.all([loadLaunchScene(root, art, 65, ['700 1em Fredoka']), warmAudio]);
 }

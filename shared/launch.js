@@ -26,12 +26,14 @@ export function decodeGameImage(source) {
   return decoded.get(url);
 }
 
-export async function loadLaunchScene(scene, backgrounds = [], start = 65, fonts = []) {
+export async function loadLaunchScene(scene, backgrounds = [], start = 65, fonts = [], waitForSplash = true) {
   const images = [...scene.querySelectorAll('img[src]')].map(image => image.decode());
   const art = [...new Set(backgrounds)].map(decodeGameImage);
   const type = fonts.map(font => document.fonts.load(font).catch(() => {}));
   // The illustrated loader can fall back to its solid background and text.
-  const splashArt = [...(splash()?.querySelectorAll('img') ?? [])].map(image => image.decode().catch(() => {}));
+  const splashArt = waitForSplash
+    ? [...(splash()?.querySelectorAll('img') ?? [])].map(image => image.decode().catch(() => {}))
+    : [];
   const tasks = [...images, ...art, ...type, ...splashArt];
   let complete = 0;
   await Promise.all(tasks.map(async task => {
@@ -55,6 +57,7 @@ export function finishLaunch(play) {
     return;
   }
   screen.dataset.launchState = 'ready';
+  screen.querySelector('.launch-retry').hidden = true;
   screen.querySelector('.launch-loading').hidden = true;
   const button = screen.querySelector('.launch-play');
   button.hidden = false;

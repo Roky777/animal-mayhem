@@ -1,5 +1,5 @@
 import {mergeGameSave} from './saveState.js';
-import {finishLaunch, setLaunchProgress, showLaunchError} from './launch.js?v=2';
+import {finishLaunch, setLaunchProgress, showLaunchError} from './launch.js?v=3';
 // Browser-hosted replacement for the small platform services these games use.
 // Every asset resolves within this repository. No account or remote API is needed.
 const gameURL = new URL('./', location.href);
@@ -87,9 +87,9 @@ try {
   else if(slug!=='animal-mayhem'){notify('layout',{wide:slug!=='clock-calendar'});status.hidden=true;const {chooseActivity}=await import('./activityMenu.js');await chooseActivity(slug,assets);}
   const arcade=query.get('arcade')||window.__ENTRY_ARCADE;
   if(fieldGuide){
-    const {startCamouflage}=await import('../games/animal-mayhem/src/camouflage.js?launch=5');
+    const {startCamouflage}=await import('../games/animal-mayhem/src/camouflage.js?launch=6');
     try{muted=localStorage.getItem('little-world:muted')==='true';}catch{}
-    await startCamouflage((loaded, total) => setLaunchProgress(28 + 36 * loaded / total));
+    await startCamouflage();
     notify('layout',{wide:true});
   }
   else if(slug==='animal-mayhem'&&query.has('rescue')){const {startSafari}=await import('../games/animal-mayhem/safari.js');await startSafari(window.lib);notify('layout',{wide:true});}
