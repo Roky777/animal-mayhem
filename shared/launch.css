@@ -155,8 +155,9 @@
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-.launch-play:focus-visible, .launch-retry:focus-visible { outline: 3px solid #fff3b0; outline-offset: 3px; }
+.play-gloss:focus-visible, .launch-retry:focus-visible { outline: 3px solid #fff3b0; outline-offset: 4px; }
 .launch-play {
+  position: relative;
   width: clamp(88px, 18dvh, 153px);
   height: clamp(62px, 11dvh, 104px);
   padding: 0;
@@ -164,15 +165,46 @@
   filter: drop-shadow(0 5px 4px #5a30074d);
 }
 .launch-play img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.play-gloss {
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  --play-art: url("../games/measure-compare/assets/menu-play-gloss.webp");
+  transition: scale .3s cubic-bezier(.25,.85,.35,1.45), translate .18s ease-out;
+}
+.play-gloss img { display: block; transition: filter .18s ease-out; }
+.play-gloss::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mask: var(--play-art) center / contain no-repeat;
+  background: linear-gradient(114deg, transparent 40%, #ffface75 50%, transparent 60%) -135% 0 / 240% 100% no-repeat;
+  animation: play-shine 4.8s ease-in-out infinite;
+}
+@keyframes play-shine {
+  0%, 12% { background-position: 135% 0; }
+  32%, 100% { background-position: -135% 0; }
+}
+@media (hover: hover) {
+  .play-gloss:hover { scale: 1.06; translate: 0 -2px; }
+  .play-gloss:hover img { filter: brightness(1.1); }
+}
+.play-gloss:active {
+  scale: .94;
+  translate: 0 2px;
+  transition-duration: .08s;
+}
+.play-gloss:active img { filter: brightness(.94); }
 .launch-retry {
   background: #ffe3a1;
   border: 2px solid #a16a33;
   border-radius: 1rem;
   padding: .5em 1em;
 }
-.launch-play:active, .launch-retry:active { transform: translateY(2px); }
-.game-launch[data-launch-state="ready"] .launch-play { animation: launch-ready .38s ease-out both; }
-@keyframes launch-ready { 0% { transform: scale(.88); } 72% { transform: scale(1.07); } }
+.launch-retry:active { transform: translateY(2px); }
+.game-launch[data-launch-state="ready"] .launch-play { animation: launch-ready .38s ease-out; }
+@keyframes launch-ready { 0% { transform: scale(.9); } 72% { transform: scale(1.06); } }
 
 @media (max-height: 390px) and (orientation: landscape) {
   .game-launch--portrait { width: min(100%, 95dvh); }
@@ -184,6 +216,9 @@
 @media (prefers-reduced-motion: reduce) {
   .launch-fill::before { transition: none; }
   .game-launch[data-launch-state="ready"] .launch-play { animation: none; }
+  .play-gloss, .play-gloss img { transition: none; }
+  .play-gloss::after { animation: none; opacity: 0; }
+  .play-gloss:is(:hover,:active) { scale: none; translate: none; }
 }
 
 .game-launch--animal {

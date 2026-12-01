@@ -251,8 +251,8 @@ export async function startCamouflage(onProgress) {
             ${img('safari-opening', 'camouflage-trailhead')}
             <img class="camouflage-trailhead-badge" src="${safariArtURL('hide-and-seek-badge')}" alt="Hide &amp; Seek" draggable="false">
           </div>
-          <button type="button" class="camouflage-play" data-action="play" aria-label="Play">
-            <img src="../../games/measure-compare/assets/menu-play-gloss.png" alt="" draggable="false">
+          <button type="button" class="camouflage-play play-gloss" data-action="play" aria-label="Play">
+            <img src="../../games/measure-compare/assets/menu-play-gloss.webp" alt="" draggable="false">
           </button>`}
     </section>
     <section class="safari-rotate camouflage-rotate">

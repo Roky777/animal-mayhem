@@ -87,7 +87,7 @@ try {
   else if(slug!=='animal-mayhem'){notify('layout',{wide:slug!=='clock-calendar'});status.hidden=true;const {chooseActivity}=await import('./activityMenu.js');await chooseActivity(slug,assets);}
   const arcade=query.get('arcade')||window.__ENTRY_ARCADE;
   if(fieldGuide){
-    const {startCamouflage}=await import('../games/animal-mayhem/src/camouflage.js?launch=2');
+    const {startCamouflage}=await import('../games/animal-mayhem/src/camouflage.js?launch=3');
     try{muted=localStorage.getItem('little-world:muted')==='true';}catch{}
     await startCamouflage((loaded, total) => setLaunchProgress(28 + 36 * loaded / total));
     notify('layout',{wide:true});
