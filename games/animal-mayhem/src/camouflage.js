@@ -1,4 +1,4 @@
-import {coachHand, createCoach} from '../../../shared/coach.js';
+import {coachHand, createCoach} from '../../../shared/coach.js?v=2';
 import {safariArtURL, uiArt} from './field-guide-art.js?launch=3';
 import {ANIMALS, soundClip} from './logic/ecosystemSafari.js';
 import {cards} from './camouflage-cards.js?calls=2';
@@ -131,7 +131,12 @@ export async function startCamouflage() {
   let listened = false;
   let demoAnimal;
   function teachFind() {
-    if (round !== 0 || portrait.matches || coach.done(lesson)) return coach.hide();
+    if (round !== 0 || portrait.matches) return coach.hide();
+    if (!remaining) {
+      return coach.show('next-card', root.querySelector('[data-action="next"]:not([hidden])'),
+        'All found! Tap Next card.');
+    }
+    if (coach.done(lesson)) return coach.hide();
     const candidates = [...root.querySelectorAll('.safari-spot:has(.spot-animal):not(.spot-found)')];
     const target = listened ? candidates.find(button => spots[Number(button.dataset.spot)][4] === demoAnimal) || candidates[0] :
       root.querySelector('[data-action="listen"]');
@@ -148,7 +153,10 @@ export async function startCamouflage() {
   let lastClue;
   const actions = {
     play: () => showRound(0),
-    next: () => round === cards.length - 1 ? showRound(0) : showRound(round + 1),
+    next: () => {
+      if (round === 0) coach.complete('next-card');
+      showRound(round === cards.length - 1 ? 0 : round + 1);
+    },
     back: () => showRound(-1),
     listen: () => {
       if (muted) {
@@ -359,6 +367,7 @@ export async function startCamouflage() {
           listen.disabled = true;
           root.querySelector('[role="status"]').textContent =
             round === cards.length - 1 ? 'Safari complete!' : 'All found!';
+          teachFind();
         }, 850);
       }
     }
