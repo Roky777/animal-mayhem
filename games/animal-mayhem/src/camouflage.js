@@ -131,7 +131,7 @@ export async function startCamouflage() {
   let listened = false;
   let demoAnimal;
   function teachFind() {
-    if (round !== 0 || portrait.matches) return coach.hide();
+    if (round !== 0 || portrait.matches || root.querySelector('.give-up-dialog[open]')) return coach.hide();
     if (!remaining) {
       return coach.show('next-card', root.querySelector('[data-action="next"]:not([hidden])'),
         revealed ? 'There they are! Tap Next card.' : 'All found! Tap Next card.');
@@ -159,7 +159,12 @@ export async function startCamouflage() {
       showRound(round === cards.length - 1 ? 0 : round + 1);
     },
     back: () => showRound(-1),
-    reveal: button => revealAnimals(button),
+    reveal: () => confirmReveal(),
+    'keep-looking': () => root.querySelector('.give-up-dialog').close(),
+    'give-up': () => {
+      root.querySelector('.give-up-dialog').close();
+      revealAnimals(root.querySelector('[data-action="reveal"]'));
+    },
     listen: () => {
       if (muted) {
         actions.mute();
@@ -192,7 +197,7 @@ export async function startCamouflage() {
   }
 
   function canPlaySound() {
-    return !muted && !document.hidden && !portrait.matches;
+    return !muted && !document.hidden && !portrait.matches && !root.querySelector('.give-up-dialog[open]');
   }
 
   function playCall(id, volume) {
@@ -263,7 +268,7 @@ export async function startCamouflage() {
     root.innerHTML = `<section class="field-guide camouflage ${card ? 'camouflage-playing' : 'camouflage-opening'}">
       <header class="guide-toolbar camouflage-toolbar">
         <div class="camouflage-back">${navigation}${card ? `<div class="camouflage-action-slot">
-          <button type="button" class="guide-button" data-action="reveal">Show me</button>
+          <button type="button" class="guide-button give-up-button" data-action="reveal">Give up</button>
         </div>` : ''}</div>
         ${card ? `<div class="camouflage-heading">
           <h1 tabindex="-1">Where are the animals?</h1>
@@ -285,6 +290,14 @@ export async function startCamouflage() {
           <button type="button" class="guide-button guide-primary camouflage-next" data-action="next" hidden>${lastCard ? 'Play again' : 'Next card ›'}</button>
         </div>
         <div class="camouflage-flash" aria-hidden="true"></div>
+        <dialog class="give-up-dialog" aria-labelledby="give-up-title">
+          <h2 id="give-up-title">Are you sure you want to give up?</h2>
+          <p>We’ll show you where the animals are hiding.</p>
+          <div class="give-up-actions">
+            <button type="button" class="guide-button" data-action="keep-looking" autofocus>Keep looking</button>
+            <button type="button" class="guide-button give-up-button" data-action="give-up">Give up</button>
+          </div>
+        </dialog>
         <p class="safari-sr" role="status" aria-atomic="true"></p>`
         : `<div class="camouflage-title"><h1><img src="${cardArt('safari-title')}" alt="Animal Safari" draggable="false"></h1></div>
           <div class="camouflage-trailhead-art">
@@ -374,6 +387,20 @@ export async function startCamouflage() {
       assisted ? 'All animals visible' : 'All animals found');
   }
 
+  function confirmReveal() {
+    if (!remaining) return;
+    const dialog = root.querySelector('.give-up-dialog');
+    coach.hide();
+    clearTimeout(clueTimer);
+    audio.pause();
+    dialog.addEventListener('close', () => {
+      if (!dialog.isConnected) return;
+      teachFind();
+      scheduleClue();
+    }, {once: true});
+    dialog.showModal();
+  }
+
   function revealAnimals(button) {
     if (!remaining) return;
     revealed = true;
@@ -418,7 +445,10 @@ export async function startCamouflage() {
   });
   portrait.addEventListener('change', () => {
     root.querySelector('.camouflage').inert = portrait.matches;
-    if (portrait.matches) audio.pause();
+    if (portrait.matches) {
+      root.querySelector('.give-up-dialog[open]')?.close();
+      audio.pause();
+    }
     teachFind();
     scheduleClue();
   });
@@ -426,7 +456,9 @@ export async function startCamouflage() {
     if (document.hidden) audio.pause();
     scheduleClue();
   });
-  window.addEventListener('keydown', event => { if (event.key === 'Escape' && round >= 0) actions.back(); });
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && round >= 0 && !root.querySelector('.give-up-dialog[open]')) actions.back();
+  });
   window.setGameMuted = setMuted;
   window.showGameMenu = actions.back;
   const animals = [...new Set(cards.flatMap(card => card.animals))];
