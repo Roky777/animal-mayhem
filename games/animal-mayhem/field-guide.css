@@ -894,6 +894,7 @@ div.hiding-place { pointer-events: none; }
   white-space: nowrap;
   pointer-events: none;
 }
+.safari-spot[data-row="3"] .spot-name { top: auto; bottom: 78%; }
 @media (prefers-reduced-motion: reduce) {
   .camouflage-playing .spot-found:has(.spot-name) .spot-animal { animation: none; }
 }
