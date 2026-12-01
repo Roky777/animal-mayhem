@@ -798,7 +798,7 @@ div.hiding-place { pointer-events: none; }
   gap: clamp(4px, 1.4cqw, 18px);
   min-height: var(--bar-height);
 }
-.camouflage-back { justify-self: start; }
+.camouflage-back { justify-self: start; display: flex; gap: clamp(4px, 1cqw, 14px); }
 .camouflage-controls { justify-self: end; display: flex; gap: clamp(4px, 1cqw, 14px); }
 .camouflage-playing .camouflage-heading {
   display: flex;
@@ -837,6 +837,11 @@ div.hiding-place { pointer-events: none; }
   background: transparent;
   box-shadow: none;
 }
+.camouflage-playing .camouflage-count .shown-dot {
+  background: #cbe5a5;
+  border-color: #53774b;
+  box-shadow: inset 0 0 0 2px #edf1c9;
+}
 .camouflage-action-slot {
   width: clamp(100px, 23cqh, 182px);
   display: grid;
@@ -874,14 +879,33 @@ div.hiding-place { pointer-events: none; }
 }
 .safari-spot[data-row="0"] { --reveal-center: 57%; }
 .safari-spot[data-row="3"] { --reveal-center: 43%; }
+.spot-name {
+  position: absolute;
+  z-index: 4;
+  top: 77%;
+  left: 50%;
+  translate: -50% 0;
+  padding: .15em .48em;
+  border: 1px solid #d6ae64;
+  border-radius: 999px;
+  background: #fff1c8;
+  color: #493421;
+  font: 650 clamp(.72rem, 3.1cqh, 1.1rem)/1.12 Fredoka, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .camouflage-playing .spot-found:has(.spot-name) .spot-animal { animation: none; }
+}
 @keyframes safari-found-pop {
   0% { transform: scale(.64); }
   55% { transform: scale(1.13) rotate(-4deg); }
   100% { transform: none; }
 }
 @media (max-width: 600px) and (orientation: landscape) {
-  .camouflage-playing .camouflage-heading { min-width: 0; gap: 7px; }
+  .camouflage-playing .camouflage-heading { min-width: 0; gap: 7px; padding-inline: 7px; }
   .camouflage-playing .camouflage-count { gap: 3px; }
+  .camouflage-action-slot { width: clamp(72px, 15cqw, 100px); }
 }
 
 .camouflage-opening .camouflage-play {

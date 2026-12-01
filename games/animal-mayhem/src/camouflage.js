@@ -134,7 +134,7 @@ export async function startCamouflage() {
     if (round !== 0 || portrait.matches) return coach.hide();
     if (!remaining) {
       return coach.show('next-card', root.querySelector('[data-action="next"]:not([hidden])'),
-        'All found! Tap Next card.');
+        revealed ? 'There they are! Tap Next card.' : 'All found! Tap Next card.');
     }
     if (coach.done(lesson)) return coach.hide();
     const candidates = [...root.querySelectorAll('.safari-spot:has(.spot-animal):not(.spot-found)')];
@@ -145,6 +145,7 @@ export async function startCamouflage() {
 
   let round = -1;
   let remaining = 0;
+  let revealed = false;
   let spots = [];
   let advanceTimer;
   let flashTimer;
@@ -158,6 +159,7 @@ export async function startCamouflage() {
       showRound(round === cards.length - 1 ? 0 : round + 1);
     },
     back: () => showRound(-1),
+    reveal: button => revealAnimals(button),
     listen: () => {
       if (muted) {
         actions.mute();
@@ -249,6 +251,7 @@ export async function startCamouflage() {
     demoAnimal = undefined;
     audio.pause();
     round = index;
+    revealed = false;
     const card = cards[round];
     spots = card ? cardSpots(card, round) : [];
     remaining = card?.animals.length ?? 0;
@@ -259,7 +262,9 @@ export async function startCamouflage() {
 
     root.innerHTML = `<section class="field-guide camouflage ${card ? 'camouflage-playing' : 'camouflage-opening'}">
       <header class="guide-toolbar camouflage-toolbar">
-        <div class="camouflage-back">${navigation}</div>
+        <div class="camouflage-back">${navigation}${card ? `<div class="camouflage-action-slot">
+          <button type="button" class="guide-button" data-action="reveal">Show me</button>
+        </div>` : ''}</div>
         ${card ? `<div class="camouflage-heading">
           <h1 tabindex="-1">Where are the animals?</h1>
           <div class="camouflage-count" role="group" aria-label="${remaining} animals to find">
@@ -347,38 +352,68 @@ export async function startCamouflage() {
       return;
     }
     const animal = ANIMALS[id];
-    const found = button.classList.contains('spot-found');
-    if (!found) {
+    if (!button.classList.contains('spot-found')) {
       if (round === 0) coach.complete(lesson);
-      button.classList.add('spot-found');
-      button.setAttribute('aria-label', `${animal.name}. Hear its call again`);
-      remaining--;
-      const count = root.querySelector('.camouflage-count');
-      count.querySelector('span:not(.found-dot)').classList.add('found-dot');
-      count.setAttribute('aria-label', remaining ? `${remaining} animals to find` : 'All animals found');
+      uncover(button, animal);
       if (!remaining) {
-        advanceTimer = setTimeout(() => {
-          const next = root.querySelector('[data-action="next"]');
-          const listen = root.querySelector('[data-action="listen"]');
-          next.hidden = false;
-          if (document.activeElement === listen || (document.activeElement === button && button.matches(':focus-visible'))) {
-            next.focus({preventScroll: true});
-          }
-          listen.disabled = true;
-          root.querySelector('[role="status"]').textContent =
-            round === cards.length - 1 ? 'Safari complete!' : 'All found!';
-          teachFind();
-        }, 850);
+        root.querySelector('[data-action="reveal"]').disabled = true;
+        advanceTimer = setTimeout(() => finishCard(button), 850);
       }
     }
     root.querySelector('[role="status"]').textContent = `${animal.name}. ${animal.call}`;
     showCall(button, animal, id);
   }
 
+  function uncover(button, animal, assisted = false) {
+    button.classList.add('spot-found');
+    button.setAttribute('aria-label', `${animal.name}. Hear its call again`);
+    const count = root.querySelector('.camouflage-count');
+    count.querySelector('span:not(.found-dot, .shown-dot)').classList.add(assisted ? 'shown-dot' : 'found-dot');
+    remaining--;
+    count.setAttribute('aria-label', remaining ? `${remaining} animals to find` :
+      assisted ? 'All animals visible' : 'All animals found');
+  }
+
+  function revealAnimals(button) {
+    if (!remaining) return;
+    revealed = true;
+    if (round === 0) coach.complete(lesson);
+    clearTimeout(flashTimer);
+    clearTimeout(clueTimer);
+    audio.pause();
+    root.querySelector('.camouflage-flash').replaceChildren();
+    const names = [];
+    for (const spot of root.querySelectorAll('.safari-spot:has(.spot-animal):not(.spot-found)')) {
+      const animal = ANIMALS[spots[Number(spot.dataset.spot)][4]];
+      uncover(spot, animal, true);
+      const label = document.createElement('span');
+      label.className = 'spot-name';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = animal.name;
+      spot.append(label);
+      names.push(animal.name);
+    }
+    finishCard(button, names);
+  }
+
+  function finishCard(button, names = []) {
+    const next = root.querySelector('[data-action="next"]');
+    const listen = root.querySelector('[data-action="listen"]');
+    const reveal = root.querySelector('[data-action="reveal"]');
+    const active = document.activeElement;
+    const takeFocus = active === listen || active === reveal || (active === button && button.matches(':focus-visible'));
+    next.hidden = false;
+    if (takeFocus) next.focus({preventScroll: true});
+    listen.disabled = reveal.disabled = true;
+    root.querySelector('[role="status"]').textContent = names.length ? `Here they are! ${names.join(', ')}.` :
+      round === cards.length - 1 ? 'Safari complete!' : 'All found!';
+    teachFind();
+  }
+
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-action], [data-spot]');
     if (!button || portrait.matches) return;
-    if (button.dataset.action) actions[button.dataset.action]();
+    if (button.dataset.action) actions[button.dataset.action](button);
     else checkSpot(button);
   });
   portrait.addEventListener('change', () => {
