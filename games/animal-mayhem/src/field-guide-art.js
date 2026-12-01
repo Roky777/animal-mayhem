@@ -1,4 +1,5 @@
 import {ITEM_FRAMES} from '../../sproutville/src/painted-atlas.js';
+import {decodeGameImage} from '../../../shared/launch.js?v=2';
 
 const farm=new URL('../../sproutville/assets/',import.meta.url);
 const park=new URL('../../earth-care-rangers/assets/',import.meta.url);
@@ -21,7 +22,6 @@ const art={
   coop:['places',1],pasture:['build',0],tree:['build',5],grass:['crops',6],
   roots:['items','roots'],fruit:['items','fruit-with-seeds'],water:['items','water'],flowers:['items','flowers'],leaves:['items','leaves'],apple:['items','apple'],worms:['items','earthworms'],insects:['items','pests'],splash:['items','water'],brush:['items','hand'],speaker:['items','speaker'],
 };
-const sources=new Map();
 let boundsReady;
 let frameData;
 const loadImage=url=>new Promise((resolve,reject)=>{
@@ -31,16 +31,20 @@ const loadImage=url=>new Promise((resolve,reject)=>{
   img.src=url;
 });
 
-export async function loadGuideArt(onProgress = () => {}){
+export async function loadGuideArt(onProgress = () => {}, camouflage = false){
+  const selected=camouflage ? {
+    animals:new URL('../art/atlas-animals.webp',import.meta.url),
+    props:new URL('../art/atlas-life-props.webp',import.meta.url),
+    items:sheets.items
+  } : sheets;
   boundsReady??=fetch(new URL('sprite-bounds.json',farm)).then(async response=>{
     if(!response.ok)throw new Error('Could not load safari sprite bounds');
     frameData=(await response.json()).frames;
   });
-  const ids=Object.keys(sheets);
+  const ids=Object.keys(selected);
   let loaded=0;
   const [images]=await Promise.all([Promise.all(ids.map(async id=>{
-    if(!sources.has(id))sources.set(id,loadImage(sheets[id]));
-    const image=await sources.get(id);
+    const image=await decodeGameImage(selected[id]);
     onProgress(++loaded,ids.length+1);
     return [id,image];
   })),boundsReady]);

@@ -12,19 +12,20 @@
     <link rel="stylesheet" href="./park.css">
   <link rel="stylesheet" href="../../shared/game.css">
     <link rel="stylesheet" href="./field-guide.css">
-    <link rel="preload" as="image" href="./art/safari-opening.png">
-  <link rel="stylesheet" href="../../shared/launch.css">
+    <link rel="preload" as="image" href="./art/safari-opening.webp">
+  <link rel="stylesheet" href="../../shared/launch.css?v=2">
 </head>
 <body>
   <section class="game-launch game-launch--animal" aria-label="Animal Safari loading screen">
-    <img class="launch-backdrop" src="./art/safari-opening.png" alt="" fetchpriority="high" draggable="false">
-    <h1 class="launch-title"><img src="./art/safari-title.png" alt="Animal Safari" draggable="false"></h1>
+    <img class="launch-backdrop" src="./art/safari-opening.webp" alt="" fetchpriority="high" draggable="false">
+    <h1 class="launch-title"><img src="./art/safari-title.webp" alt="Animal Safari" draggable="false"></h1>
     <img class="launch-art launch-art--safari-badge" src="./art/hide-and-seek-badge.png" alt="" draggable="false">
 
     <div class="launch-actions">
       <div class="launch-loading">
         <p class="launch-label" role="status">Loading…</p>
         <div class="launch-track">
+          <span class="launch-fill" aria-hidden="true"></span>
           <progress class="launch-meter" max="100" value="0" aria-label="Loading game"></progress>
           <span class="launch-percent" aria-hidden="true">0%</span>
         </div>
@@ -32,7 +33,8 @@
       <button type="button" class="launch-retry" hidden>Try again</button>
     </div>
   </section>
-    <div id="game-root"></div>
-    <script type="module" src="../../shared/boot.js"></script>
+    <div id="game-root" data-launch-inert inert></div>
+    <script src="../../shared/launch-watch.js"></script>
+    <script type="module" src="../../shared/boot.js?launch=2"></script>
 </body>
 </html>

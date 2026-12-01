@@ -1,7 +1,8 @@
-import {drawGuideArt, loadGuideArt, safariArtURL, uiArt} from './field-guide-art.js';
+import {drawGuideArt, loadGuideArt, safariArtURL, uiArt} from './field-guide-art.js?launch=2';
 import {ANIMALS, soundClip} from './logic/ecosystemSafari.js';
 import {cards} from './camouflage-cards.js';
 import {exposeHiddenAnimals} from './camouflage-placement.js';
+import {loadLaunchScene} from '../../../shared/launch.js?v=2';
 
 const scenery = {
   branch: 'leafy branch', grass: 'tall grass', pondweed: 'pondweed',
@@ -71,7 +72,8 @@ function cardInk([ground, , tint]) {
 }
 
 const sharedSprites = new Set(['cow', 'hen', 'pig', 'duck', 'frog', 'bird', 'bee', 'deer']);
-const img = (asset, cls = '') => `<img class="${cls}" src="${safariArtURL(asset)}" alt="" draggable="false">`;
+const cardArt = asset => safariArtURL(asset).replace(/\.png$/, '.webp');
+const img = (asset, cls = '') => `<img class="${cls}" src="${cardArt(asset)}" alt="" draggable="false">`;
 const sprite = id => sharedSprites.has(id)
   ? `<canvas width="260" height="210" data-art="${id}" aria-hidden="true"></canvas>`
   : img('safari-' + id);
@@ -93,7 +95,7 @@ function spotView([x, y, size, cover, id, actorSize, accent], index) {
 
 export async function startCamouflage(onProgress) {
   const root = document.querySelector('#game-root');
-  const images = await loadGuideArt(onProgress);
+  const loadingArt = loadGuideArt(onProgress, true);
   const placement = new ResizeObserver(entries => {
     for (const {target} of entries) exposeHiddenAnimals(target);
   });
@@ -101,6 +103,20 @@ export async function startCamouflage(onProgress) {
   const portrait = matchMedia('(orientation: portrait)');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const muteKey = 'little-world:muted';
+  const audioURLs = new Map();
+  const audioPath = clip => new URL(`../audio/${clip}-call.mp3`, import.meta.url).href;
+  async function warmCall(clip) {
+    try {
+      const response = await fetch(audioPath(clip), {priority: 'low'});
+      if (response.ok) audioURLs.set(clip, URL.createObjectURL(await response.blob()));
+    } catch {}
+  }
+
+  const firstCalls = new Set(cards[0].animals.map(id => soundClip(id, true)));
+  const warmAudio = Promise.race([
+    Promise.all([...firstCalls].map(warmCall)),
+    new Promise(resolve => setTimeout(resolve, 1800))
+  ]);
   let muted = Boolean(window.__GAME_MUTED);
   try {
     if (window.__GAME_MUTED === undefined) muted = localStorage.getItem(muteKey) === 'true';
@@ -152,7 +168,8 @@ export async function startCamouflage(onProgress) {
 
   function playCall(id, volume) {
     if (!canPlaySound()) return;
-    const url = new URL('../audio/' + soundClip(id) + '-call.mp3', import.meta.url).href;
+    const clip = soundClip(id, true);
+    const url = audioURLs.get(clip) ?? audioPath(clip);
     audio.pause();
     if (audio.src === url) audio.currentTime = 0;
     else audio.src = url;
@@ -229,7 +246,7 @@ export async function startCamouflage(onProgress) {
         </div>
         <div class="camouflage-flash" aria-hidden="true"></div>
         <p class="safari-sr" role="status" aria-atomic="true"></p>`
-        : `<div class="camouflage-title"><h1><img src="${safariArtURL('safari-title')}" alt="Animal Safari" draggable="false"></h1></div>
+        : `<div class="camouflage-title"><h1><img src="${cardArt('safari-title')}" alt="Animal Safari" draggable="false"></h1></div>
           <div class="camouflage-trailhead-art">
             ${img('safari-opening', 'camouflage-trailhead')}
             <img class="camouflage-trailhead-badge" src="${safariArtURL('hide-and-seek-badge')}" alt="Hide &amp; Seek" draggable="false">
@@ -346,5 +363,16 @@ export async function startCamouflage(onProgress) {
   window.setGameMuted = setMuted;
   window.showGameMenu = actions.back;
   document.body.classList.add('field-guide-active');
+  const images = await loadingArt;
   showRound(-1, false);
+  const animals = [...new Set(cards.flatMap(card => card.animals))];
+  const covers = [...new Set(cards.flatMap(card => card.pieces))];
+  const art = [
+    ...animals.filter(id => !sharedSprites.has(id)).map(id => cardArt('safari-' + id)),
+    ...covers.filter(id => !atlasPieces.has(id)).map(id => cardArt('cover-' + id)),
+    ...['check','play-button-face','play-green-face','sound-gloss','sound-muted-gloss'].map(uiArt)
+  ];
+  void warmAudio.then(() => Promise.all([...new Set(animals.map(id => soundClip(id, true)))]
+    .filter(clip => !firstCalls.has(clip)).map(warmCall)));
+  await Promise.all([loadLaunchScene(root, art, 65, ['700 1em Fredoka']), warmAudio]);
 }
